@@ -1,0 +1,25 @@
+name: Build APK
+on: workflow_dispatch
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+      - run: npm install
+      - run: mkdir -p www assets && cp index.html extras.js extras2.js minimap.js manifest.json sw.js native.js icon.svg icon-192.png icon-512.png icon-maskable-512.png dev.jpg www/ && cp icon-only.png assets/
+      - run: npx cap add android
+      - run: python3 patch_manifest.py
+      - run: npx @capacitor/assets generate --android --iconBackgroundColor '#0A0D14' || true
+      - run: npx cap sync android
+      - run: cd android && chmod +x gradlew && ./gradlew assembleDebug
+      - uses: actions/upload-artifact@v4
+        with:
+          name: vip-driver-apk
+          path: android/app/build/outputs/apk/debug/app-debug.apk

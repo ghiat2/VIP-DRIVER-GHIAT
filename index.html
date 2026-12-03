@@ -1,0 +1,266 @@
+<!doctype html>
+<html lang="ar" dir="rtl"><head><meta charset="utf-8"><script src="native.js"></script>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="author" content="ABDELLATIFghiat"><meta name="theme-color" content="#0A0D14"><link rel="manifest" href="manifest.json"><link rel="icon" href="icon.svg"><link rel="apple-touch-icon" href="icon-192.png">
+<title>سائق VIP</title>
+<style>
+:root{--bg:#0A0D14;--card:rgba(18,24,36,.78);--gold:#D4AF37;--gold2:#F3E5AB;--tx:#eef0f5;--mut:#8f98ab;--ln:rgba(212,175,55,.25)}
+[data-night]{--bg:#0a0000;--card:rgba(30,6,6,.8);--gold:#c0392b;--gold2:#ff9a8a;--tx:#ffd9d4;--mut:#a86c66;--ln:rgba(192,57,43,.35)}
+[data-night] .mm-t img{filter:sepia(1) hue-rotate(-30deg) saturate(3) brightness(.5)}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:radial-gradient(circle at 50% -10%,#121824,var(--bg));color:var(--tx);font-family:Tajawal,system-ui,'Segoe UI',Tahoma,sans-serif;min-height:100vh;padding:env(safe-area-inset-top) 0 78px}
+header{display:flex;align-items:center;gap:6px;padding:10px 12px;position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--ln)}
+header h1{font-size:17px;margin:0;flex:1;color:var(--gold)}
+button,input,select,textarea{font:inherit;color:inherit}
+.b{background:linear-gradient(135deg,var(--gold),var(--gold2));color:#111;border:0;border-radius:12px;padding:9px 14px;font-weight:700;cursor:pointer}
+.b.s{background:var(--card);color:var(--gold);border:1px solid var(--ln)}
+.b.d{background:#7a1f1f;color:#fff}.ib{background:none;border:1px solid var(--ln);border-radius:10px;padding:6px 9px;color:var(--gold);cursor:pointer}
+main{padding:12px}section{display:none}section.on{display:block}
+.card{background:var(--card);backdrop-filter:blur(12px);border:1px solid var(--ln);border-radius:16px;padding:12px;margin-bottom:10px}
+.row{display:flex;gap:6px;flex-wrap:wrap;align-items:center}.row>.b{flex:1}
+.tag{background:rgba(212,175,55,.12);border-radius:8px;padding:2px 7px;font-size:12px;color:var(--gold2)}
+.mut{color:var(--mut);font-size:13px}.empty{text-align:center;padding:28px;color:var(--mut)}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px}.stats .card{margin:0;text-align:center}.stats b{display:block;font-size:20px;color:var(--gold)}
+#mapbox{height:60vh;border-radius:16px;border:1px solid var(--ln);background:#0d1220}
+input,select,textarea{width:100%;background:rgba(255,255,255,.06);border:1px solid var(--ln);border-radius:10px;padding:9px;margin:3px 0 8px}
+label{font-size:13px;color:var(--mut)}.ok{color:#4ade80}.bad{color:#f87171}
+#modal{position:fixed;inset:0;background:rgba(0,0,0,.7);z-index:20;display:flex;align-items:flex-end}#modal[hidden]{display:none}
+.sheet{background:#121824;width:100%;max-height:92vh;overflow:auto;border-radius:20px 20px 0 0;padding:16px;border:1px solid var(--ln)}
+[data-night] .sheet{background:#1a0707}
+nav{position:fixed;bottom:0;inset-inline:0;display:flex;background:var(--bg);border-top:1px solid var(--ln);padding-bottom:env(safe-area-inset-bottom);z-index:6}
+nav button{flex:1;background:none;border:0;padding:12px 4px;color:var(--mut);font-weight:700}nav button.on{color:var(--gold)}
+#toasts{position:fixed;top:60px;inset-inline:0;z-index:30;display:flex;flex-direction:column;align-items:center;gap:6px;pointer-events:none}
+.toast{background:var(--gold);color:#111;padding:8px 14px;border-radius:12px;font-weight:700;box-shadow:0 4px 18px #000a}
+.blur .sens{filter:blur(7px)}.blur .mm-mk span,.blur .mm-pop{filter:blur(6px)}
+.pin{font-size:22px;filter:drop-shadow(0 0 4px var(--gold))}
+#lock{position:fixed;inset:0;background:var(--bg);z-index:50;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px}#lock[hidden]{display:none}
+#lock input{width:160px;text-align:center;font-size:26px;letter-spacing:8px}
+#prt{display:none}
+@media print{body>*:not(#prt){display:none!important}#prt{display:block;color:#000;background:#fff;padding:20px}#prt td,#prt th{border:1px solid #000;padding:4px}}
+.ic{flex:0 0 52px!important;font-size:20px;padding:9px 0!important}
+.card.over{border-color:#f33;animation:fl .7s infinite}@keyframes fl{50%{background:rgba(220,30,30,.4)}}
+#lim{width:92px;height:92px;border-radius:50%;border:9px solid #d22;background:#fff;color:#000;display:flex;align-items:center;justify-content:center;font-size:34px;font-weight:800}.over #lim{background:#fdd}
+footer{text-align:center;padding:14px;color:var(--mut);font-size:13px;cursor:pointer}footer img{width:44px;height:44px;border-radius:50%;object-fit:cover;vertical-align:middle;margin-inline-end:8px;border:1px solid var(--gold)}
+</style></head><body>
+<div id="lock" hidden><div style="font-size:44px">🔒</div><input id="pin" type="password" inputmode="numeric" maxlength="4" placeholder="••••"><button type="button" class="b" data-a="unlock">فتح</button></div>
+<header><h1>🚗 سائق VIP <small id="wx" class="mut"></small></h1>
+<button type="button" class="ib" id="inst" data-a="install" hidden>تثبيت التطبيق 📱</button>
+<button type="button" class="ib" data-a="blur" title="طمس">👁️</button><button type="button" class="ib" data-a="night" title="ليلي">🌙</button><button type="button" class="ib" data-a="settings">⚙️</button></header>
+<main>
+<section id="p-places" class="on">
+<div class="stats" id="stats"></div>
+<div class="row" style="margin-bottom:10px"><button type="button" class="b" data-a="gps">📍 تسجيل الموقع الحالي</button><button type="button" class="b s" data-a="manual">⌨️ إدخال إحداثيات</button></div>
+<select id="flt"><option value="">كل التصنيفات</option></select>
+<div id="list"></div></section>
+<section id="p-map"><div class="row" style="margin-bottom:8px"><button type="button" class="b s" data-a="me">🎯 موقعي</button><button type="button" class="b s" data-a="fit">🔍 عرض الكل</button><button type="button" class="b s" data-a="base">🛰️ الطبقة</button><button type="button" class="b s" data-a="pick">📌 اختيار من الخريطة</button></div><div id="pickbar" class="card" hidden>📌 انقر على الخريطة لاختيار الموقع <button type="button" class="b s" data-a="pickx">إلغاء</button></div><div id="mapbox"></div><p class="mut">© OpenStreetMap — يمكن تغيير رابط البلاطات من ⚙️</p></section>
+<section id="p-trip">
+<div class="card"><div class="row"><button type="button" class="b" data-a="t-start">▶ بدء الرحلة</button><button type="button" class="b s" data-a="t-pause">⏸ إيقاف مؤقت</button><button type="button" class="b d" data-a="t-stop">⏹ إنهاء</button></div>
+<div class="stats" id="tp" style="margin-top:10px"></div>
+<div class="row"><button type="button" class="b s" data-a="t-in">📍 تسجيل الوصول</button><button type="button" class="b s" data-a="t-share">📤 مشاركة حيّة</button><button type="button" class="b s" data-a="t-sim">🧪 محاكاة رحلة</button></div></div>
+<h3 style="color:var(--gold)">سجل الرحلات</h3><div id="trips"></div></section>
+<section id="p-road"><div class="card" style="text-align:center"><div class="row" style="justify-content:center;gap:22px"><div><div id="spd" style="font-size:88px;font-weight:800;color:var(--gold);line-height:1">0</div><div class="mut">كم/س</div></div><div id="lim">60</div></div>
+<div id="rst" style="margin:10px 0;font-weight:700">جاهز</div><div class="row"><button type="button" class="b" data-a="r-go">▶ بدء</button><button type="button" class="b s" data-a="r-sim">🧪 محاكاة</button></div>
+<label style="display:block;margin-top:10px">حد السرعة (كم/س)</label><div class="row"><button type="button" class="b s" data-a="r-lim" data-v="30">30</button><button type="button" class="b s" data-a="r-lim" data-v="40">40</button><button type="button" class="b s" data-a="r-lim" data-v="50">50</button><button type="button" class="b s" data-a="r-lim" data-v="60">60</button><button type="button" class="b s" data-a="r-lim" data-v="80">80</button><button type="button" class="b s" data-a="r-lim" data-v="100">100</button><button type="button" class="b s" data-a="r-lim" data-v="120">120</button><button type="button" class="b s" data-a="r-auto">🔄 تلقائي</button></div>
+<label style="display:block;margin-top:8px"><input type="checkbox" id="r-snd" checked style="width:auto"> تنبيه صوتي واهتزاز عند التجاوز</label><div class="mut"><span id="rmax">الأقصى: 0</span> · <span id="rsrc">الحد: يدوي</span></div></div>
+<p class="mut">الحد التلقائي يُجلب من خرائط OpenStreetMap عند وجود إنترنت وقد لا يتوفر في كل طريق؛ اختر الحد يدوياً عند الحاجة.</p></section>
+</main><footer data-a="settings"><img src="dev.jpg" alt=""><span>تطوير: <b>ABDELLATIFghiat</b></span></footer>
+<nav><button type="button" class="on" data-a="tab" data-t="places">📋 المواقع</button><button type="button" data-a="tab" data-t="map">🗺️ الخريطة</button><button type="button" data-a="tab" data-t="trip">🚗 الرحلة</button><button type="button" data-a="tab" data-t="road">🛣️ الطريق</button></nav>
+<button type="button" class="b d" id="fstop" data-a="t-stop" hidden style="position:fixed;bottom:78px;inset-inline-start:12px;z-index:9">⏹ إنهاء الرحلة</button><div id="modal" hidden></div><div id="toasts"></div><div id="prt"></div><input type="file" id="imp" accept=".json" hidden>
+<script src="minimap.js"></script>
+<script>
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const CATS={home:'🏡 منازل وفلل VIP',co:'🏢 شركات العمال',svc:'⛽ خدمات المواقف',sp:'🌟 موقع خاص'};
+const TAGS=['#مدخل_VIP','#موقف_مغطى','#طريق_صعب','#مستعجل'];
+let S={places:[],trips:[],set:{}},db=null,mem={},photo='',picking=false,deferred=null;
+/* ---------- storage: IndexedDB → localStorage → memory ---------- */
+const store={
+ async init(){try{db=await new Promise((ok,no)=>{const r=indexedDB.open('ghiat-vip',1);r.onupgradeneeded=()=>r.result.createObjectStore('kv');r.onsuccess=()=>ok(r.result);r.onerror=()=>no()})}catch(e){db=null}},
+ async get(k,d){try{if(db)return await new Promise(ok=>{const q=db.transaction('kv').objectStore('kv').get(k);q.onsuccess=()=>ok(q.result??d);q.onerror=()=>ok(d)})}catch(e){}
+  try{const v=localStorage.getItem(k);if(v)return JSON.parse(v)}catch(e){}return mem[k]??d},
+ async set(k,v){mem[k]=v;try{if(db){db.transaction('kv','readwrite').objectStore('kv').put(v,k);return}}catch(e){}try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+const save=()=>{store.set('places',S.places);store.set('trips',S.trips);store.set('set',S.set)};
+function toast(m){const t=document.createElement('div');t.className='toast';t.textContent=m;$('#toasts').append(t);setTimeout(()=>t.remove(),3400)}
+function modal(h){$('#modal').innerHTML='<div class="sheet">'+h+'</div>';$('#modal').hidden=false}
+function closeM(){$('#modal').hidden=true;$('#modal').innerHTML=''}
+const gmaps=p=>p.lat!=null?`https://www.google.com/maps/search/?api=1&query=${p.lat},${p.lng}`:`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent((p.name||'')+' '+(p.addr||''))}`;
+/* ---------- coords ---------- */
+function parse(s){s=String(s||'').replace(/،/g,',');const m=s.match(/@(-?\d+\.?\d*),(-?\d+\.?\d*)/)||s.match(/!3d(-?\d+\.?\d*)!4d(-?\d+\.?\d*)/)||s.match(/(-?\d+\.?\d*)\s*[,\s]\s*(-?\d+\.?\d*)/);return m?{lat:+m[1],lng:+m[2]}:null}
+const valid=(a,b)=>isFinite(a)&&isFinite(b)&&Math.abs(a)<=90&&Math.abs(b)<=180;
+function chk(){const ok=valid(parseFloat($('#f-lat').value),parseFloat($('#f-lng').value));$('#f-ind').textContent=ok?'✅ صالحة':'⚠️ غير صالحة';$('#f-ind').className=ok?'ok':'bad';return ok}
+document.addEventListener('input',e=>{const id=e.target.id;if(id==='f-raw'){const p=parse(e.target.value);if(p){$('#f-lat').value=p.lat;$('#f-lng').value=p.lng}chk()}else if(id==='f-lat'||id==='f-lng'){$('#f-raw').value=$('#f-lat').value+', '+$('#f-lng').value;chk()}});
+const hav=(a,b)=>{const R=6371000,r=x=>x*Math.PI/180,dl=r(b.lat-a.lat),dg=r(b.lng-a.lng),h=Math.sin(dl/2)**2+Math.cos(r(a.lat))*Math.cos(r(b.lat))*Math.sin(dg/2)**2;return 2*R*Math.asin(Math.sqrt(h))};
+/* ---------- place form ---------- */
+function form(id,pre){const p=Object.assign({},S.places.find(x=>x.id===id)||{},pre||{});photo=p.photo||'';const has=p.lat!=null;
+modal(`<h3 style="color:var(--gold)">${id?'تعديل':'إضافة'} موقع</h3><div data-id="${esc(id||'')}" id="fm">
+<div class="row"><input id="f-raw" placeholder="الصق: 32.9678366, -7.8170578 أو رابط خرائط" value="${has?p.lat+', '+p.lng:''}"><button type="button" class="b s" data-a="paste">📋 لصق</button></div>
+<button type="button" class="b" data-a="auto" style="width:100%;margin-bottom:6px">🎯 جلب الإحداثيات تلقائياً</button><div class="row"><input id="f-lat" placeholder="Lat" value="${has?p.lat:''}"><input id="f-lng" placeholder="Lng" value="${has?p.lng:''}"></div><div id="f-ind"></div>
+<button type="button" class="b s" data-a="pick" style="margin:6px 0">📌 اختيار من الخريطة</button>
+<label>الاسم (اختياري)</label><input id="f-name" value="${esc(p.name&&!p.auto?p.name:'')}"><label>العنوان</label><input id="f-addr" value="${esc(p.addr)}">
+<label>التصنيف</label><select id="f-cat">${Object.entries(CATS).map(([k,v])=>`<option value="${k}" ${p.cat===k?'selected':''}>${v}</option>`).join('')}</select>
+<div class="row">${TAGS.map(t=>`<label><input type="checkbox" class="tg" value="${t}" style="width:auto" ${(p.tags||[]).includes(t)?'checked':''}> ${t}</label>`).join('')}</div>
+<label>موعد الزيارة (اليوم والشهر والساعة)</label><div class="row"><input id="f-dt" type="datetime-local" value="${esc(p.dt)}" style="flex:1;min-width:0"><button type="button" class="b s" data-a="dtnow">الآن</button></div><label>الهاتف</label><div class="row"><input id="f-phone" type="tel" value="${esc(p.phone)}" style="flex:1;min-width:0"><button type="button" class="b s" data-a="dial" title="اتصال" aria-label="اتصال">📞</button></div><label>ملاحظات</label><textarea id="f-note" rows="2">${esc(p.note)}</textarea><button type="button" class="b s" data-a="dict">🎙️ إملاء</button>
+<div class="row"><div><label>موقف</label><input id="f-park" type="number" value="${p.park||''}"></div><div><label>طريق سيار</label><input id="f-toll" type="number" value="${p.toll||''}"></div><div><label>وقود</label><input id="f-fuel" type="number" value="${p.fuel||''}"></div></div>
+<label>صورة</label><input id="f-photo" type="file" accept="image/*"><div class="row" style="margin-top:8px"><button type="button" class="b" data-a="sv">💾 حفظ</button><button type="button" class="b s" data-a="cm">إلغاء</button></div></div>`);
+setTimeout(()=>{$('#f-raw').focus();chk()},60)}
+document.addEventListener('change',e=>{if(e.target.id==='f-photo'&&e.target.files[0]){try{const im=new Image();im.onload=()=>{const k=Math.min(1,800/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=im.width*k;c.height=im.height*k;c.getContext('2d').drawImage(im,0,0,c.width,c.height);photo=c.toDataURL('image/jpeg',.75)};im.src=URL.createObjectURL(e.target.files[0])}catch(x){toast('تعذّر قراءة الصورة')}}
+ if(e.target.id==='imp'&&e.target.files[0]){const r=new FileReader();r.onload=()=>{try{const d=JSON.parse(r.result);S.places=d.places||[];S.trips=d.trips||[];S.set=d.set||{};save();render();toast('✅ تم الاستيراد')}catch(x){toast('⚠️ ملف غير صالح')}};r.readAsText(e.target.files[0])}});
+function savePlace(){const lat=parseFloat($('#f-lat').value),lng=parseFloat($('#f-lng').value);if(!valid(lat,lng))return toast('⚠️ إحداثيات غير صالحة');
+const id=$('#fm').dataset.id,addr=$('#f-addr').value.trim(),nm=$('#f-name').value.trim(),old=S.places.find(x=>x.id===id);
+const o={id:id||String(Date.now()),lat,lng,addr,name:nm||addr||`موقع ${lat.toFixed(4)}, ${lng.toFixed(4)}`,auto:!nm,cat:$('#f-cat').value,tags:$$('.tg:checked').map(x=>x.value),phone:$('#f-phone').value.trim(),note:$('#f-note').value.trim(),park:+$('#f-park').value||0,toll:+$('#f-toll').value||0,fuel:+$('#f-fuel').value||0,photo,dt:$('#f-dt').value,created:old?old.created:Date.now(),tripId:old?.tripId};
+if(old)Object.assign(old,o);else S.places.unshift(o);save();closeM();render();drawMarkers();toast('✅ تم الحفظ')}
+function gps(){if(!navigator.geolocation){form();return toast('GPS غير مدعوم — أدخل الإحداثيات يدوياً')}toast('📡 جارٍ التقاط الموقع…');
+navigator.geolocation.getCurrentPosition(p=>form(null,{lat:p.coords.latitude,lng:p.coords.longitude}),()=>{form();toast('تعذّر GPS — أدخل الإحداثيات يدوياً')},{enableHighAccuracy:true,timeout:6000,maximumAge:10000})}
+/* ---------- render ---------- */
+function render(){const f=$('#flt').value,L=S.places.filter(p=>!f||p.cat===f),now=new Date(),mo=S.places.filter(p=>{const d=new Date(p.created);return d.getMonth()===now.getMonth()&&d.getFullYear()===now.getFullYear()}),
+exp=mo.reduce((s,p)=>s+p.park+p.toll+p.fuel,0),km=S.trips.filter(t=>new Date(t.start).getMonth()===now.getMonth()).reduce((s,t)=>s+t.dist,0)/1000,w=waitMs();
+$('#stats').innerHTML=`<div class="card"><b>${S.places.length}</b>المواقع</div><div class="card"><b>${exp}</b>مصاريف الشهر</div><div class="card"><b id="wt">${fmt(w)}</b>انتظار VIP<div class="row" style="justify-content:center;margin-top:4px"><button type="button" class="ib" data-a="w-go">${S.set.wait?.start?'⏸':'▶'}</button><button type="button" class="ib" data-a="w-rs">⟲</button></div></div><div class="card"><b>${km.toFixed(1)}</b>كم الشهر</div>`;
+$('#list').innerHTML=L.length?L.map(p=>`<div class="card"><div class="row"><b style="flex:1" class="sens">${esc(p.name)}</b><span class="tag">${CATS[p.cat]||''}</span></div>
+${p.photo?`<img class="sens" src="${p.photo}" style="width:100%;max-height:160px;object-fit:cover;border-radius:12px;margin:6px 0">`:''}
+<div class="mut sens">${esc(p.addr)} · ${p.lat.toFixed(5)}, ${p.lng.toFixed(5)}</div>${p.dt?`<div class="mut sens">🗓️ ${esc(new Date(p.dt).toLocaleString('ar',{dateStyle:'full',timeStyle:'short'}))}</div>`:''}<div class="row" style="margin:6px 0">${(p.tags||[]).map(t=>`<span class="tag">${esc(t)}</span>`).join('')}</div>
+${p.note?`<div class="mut sens">${esc(p.note)}</div>`:''}${p.park+p.toll+p.fuel?`<div class="mut">مصاريف: ${p.park+p.toll+p.fuel}</div>`:''}
+<div class="row"><button type="button" class="b ic" data-a="go" data-id="${p.id}" title="انطلق الآن" aria-label="انطلق الآن">🧭</button><button type="button" class="b s ic" data-a="sh" data-id="${p.id}" title="مشاركة" aria-label="مشاركة">📤</button><button type="button" class="b s ic" data-a="wa" data-id="${p.id}" title="واتساب" aria-label="واتساب">💬</button>${p.phone?`<button type="button" class="b s ic sens" data-a="call" data-id="${p.id}" title="الاتصال الآن" aria-label="الاتصال الآن">📞</button>`:''}<button type="button" class="b s ic" data-a="ed" data-id="${p.id}" title="تعديل" aria-label="تعديل">✏️</button><button type="button" class="b s ic" data-a="rm" data-id="${p.id}" title="حذف" aria-label="حذف">🗑️</button></div></div>`).join(''):
+`<div class="empty">لا توجد مواقع بعد<br><br><button type="button" class="b" data-a="demo">موقع تجريبي</button></div>`;
+$('#trips').innerHTML=S.trips.length?S.trips.map(t=>`<div class="card"><b>${new Date(t.start).toLocaleString('ar')}</b><div class="mut">${(t.dist/1000).toFixed(2)} كم · ${fmt(t.dur)}</div><div class="row"><button type="button" class="b s" data-a="t-show" data-id="${t.id}">🗺️ عرض</button><button type="button" class="b s" data-a="t-gpx" data-id="${t.id}">GPX</button><button type="button" class="b s" data-a="t-rm" data-id="${t.id}">🗑️</button></div></div>`).join(''):'<div class="empty">لا رحلات</div>'}
+const fmt=ms=>{const s=Math.floor(ms/1000);return [Math.floor(s/3600),Math.floor(s%3600/60),s%60].map(n=>String(n).padStart(2,'0')).join(':')};
+function waitMs(){const w=S.set.wait||{};return (w.acc||0)+(w.start?Date.now()-w.start:0)}
+/* ---------- map ---------- */
+let map,layer,tiles={},line,me,follow=true;
+function initMap(){if(map)return;if(!window.L){$('#mapbox').innerHTML='<div class="empty">تعذّر تحميل الخريطة (minimap.js).</div>';return}
+map=L.map('mapbox').setView([33.59,-7.6],10);
+tiles.street=L.tileLayer(S.set.tile||'https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap',fallback:'https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}.png',fbAttr:'© OpenStreetMap © CARTO'});
+tiles.sat=L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',{maxZoom:18,attribution:'Esri'});
+(tiles[S.set.base]||tiles.street).addTo(map);layer=L.layerGroup().addTo(map);
+map.on('click',e=>{const q={lat:+e.latlng.lat.toFixed(7),lng:+e.latlng.lng.toFixed(7)};if(picking){picking=false;$('#pickbar').hidden=true;const d=pickDraft;pickDraft=null;tab('places');form(d?d.id||null:null,Object.assign({},d||{},q));return}pointPop(q)});
+map.on('dragstart',()=>follow=false);drawMarkers()}
+function drawMarkers(){if(!map)return;layer.clearLayers();S.places.forEach(p=>{const m=L.marker([p.lat,p.lng],{icon:L.divIcon({className:'',html:`<span class="pin">${(CATS[p.cat]||'📍').split(' ')[0]}</span>`,iconSize:[26,26]})});
+m.bindPopup(`<b>${esc(p.name)}</b><br>${esc(CATS[p.cat])}<br>${(p.tags||[]).map(esc).join(' ')}<div class="row" style="margin-top:6px"><button type="button" data-a="go" data-id="${p.id}" title="انطلق الآن">🧭</button><button type="button" data-a="sh" data-id="${p.id}">📤 مشاركة</button>${p.phone?`<button type="button" data-a="call" data-id="${p.id}" title="اتصال">📞</button>`:''}<button type="button" data-a="ed" data-id="${p.id}">تعديل</button></div>`);layer.addLayer(m)})}
+function tab(t){$$('main section').forEach(s=>s.classList.toggle('on',s.id==='p-'+t));$$('nav button').forEach(b=>b.classList.toggle('on',b.dataset.t===t));if(t==='map'){initMap();setTimeout(()=>map&&map.invalidateSize(),80)}}
+/* ---------- trip ---------- */
+let pickDraft=null,tmp=null,rw=null,rsim=null,rP=null,rmax=0,lastBeep=0,lastQ=0,lim=60,auto=false;
+let T=null,watch=null,timer=null,wl=null,simT=null,cur=0,alerted={};
+function tpUpd(){if(!T)return;const dur=T.dur(),avg=dur?T.dist/(dur/1000)*3.6:0;$('#tp').innerHTML=`<div class="card"><b>${(T.dist/1000).toFixed(2)}</b>كم</div><div class="card"><b>${fmt(dur)}</b>المدة</div><div class="card"><b>${cur.toFixed(0)}</b>كم/س الآن</div><div class="card"><b>${avg.toFixed(0)}/${T.max.toFixed(0)}</b>متوسط/أقصى</div><div class="card"><b>${fmt(T.stopped)}</b>توقف</div>`}
+function tripStart(sim){if(T)return toast('رحلة قيد التنفيذ');tab('map');initMap();
+T={id:Date.now(),start:Date.now(),pts:[],dist:0,max:0,stopped:0,paused:false,pAt:0,pAcc:0,dur(){return Date.now()-this.start-this.pAcc-(this.paused?Date.now()-this.pAt:0)}};
+if(map){line=L.polyline([],{color:'#D4AF37',weight:5}).addTo(map);me=L.circleMarker([0,0],{radius:8,color:'#fff',fillColor:'#D4AF37',fillOpacity:1}).addTo(map)}
+timer=setInterval(tpUpd,1000);wake();$('#fstop').hidden=false;
+if(sim)simulate();else if(navigator.geolocation){try{watch=navigator.geolocation.watchPosition(p=>onPos({lat:p.coords.latitude,lng:p.coords.longitude,t:Date.now(),acc:p.coords.accuracy}),()=>toast('تعذّر GPS — جرّب المحاكاة'),{enableHighAccuracy:true,maximumAge:0})}catch(e){toast('GPS غير مدعوم')}}else toast('GPS غير مدعوم — جرّب المحاكاة')}
+function onPos(pt){if(!T||T.paused)return;if(pt.acc>50)return;const l=T.pts[T.pts.length-1];
+if(l){const d=hav(l,pt),dt=(pt.t-l.t)/1000;if(dt>0&&d/dt>60)return;if(d<10){T.stopped+=1000;return}T.dist+=d;cur=d/dt*3.6;T.max=Math.max(T.max,cur)}
+T.pts.push({lat:pt.lat,lng:pt.lng,t:pt.t});if(line)line.addLatLng([pt.lat,pt.lng]);if(me){me.setLatLng([pt.lat,pt.lng]);if(follow)map.panTo([pt.lat,pt.lng])}
+S.places.forEach(p=>{if(!alerted[p.id]&&hav(p,pt)<=100){alerted[p.id]=1;toast('📍 قريب من: '+p.name)}});
+if(T.pts.length%10===0)store.set('draft',{id:T.id,start:T.start,pts:T.pts,dist:T.dist,max:T.max});tpUpd()}
+function simulate(){let b=S.places[0]||{lat:33.59,lng:-7.6},p={lat:b.lat,lng:b.lng},h=Math.random()*6.28;simT=setInterval(()=>{h+=(Math.random()-.5)*.3;p={lat:p.lat+Math.cos(h)*14/111000,lng:p.lng+Math.sin(h)*14/93000};onPos({...p,t:Date.now(),acc:5})},1000)}
+async function wake(){try{if('wakeLock'in navigator)wl=await navigator.wakeLock.request('screen')}catch(e){}}
+document.addEventListener('visibilitychange',()=>{if(T&&document.visibilityState==='visible')wake()});
+function tripStop(){if(!T)return;clearInterval(timer);clearInterval(simT);try{navigator.geolocation.clearWatch(watch)}catch(e){}try{wl&&wl.release()}catch(e){}
+const t={id:T.id,start:T.start,end:Date.now(),dur:T.dur(),dist:T.dist,pts:T.pts};if(t.pts.length>1){S.trips.unshift(t);save()}store.set('draft',null);T=null;cur=0;$('#fstop').hidden=true;if(line){map.removeLayer(line);line=null}if(me){map.removeLayer(me);me=null}render();toast('✅ حُفظت الرحلة');tab('trip')}
+function gpx(t){const x=`<?xml version="1.0"?><gpx version="1.1" creator="Ghiat"><trk><trkseg>${t.pts.map(p=>`<trkpt lat="${p.lat}" lon="${p.lng}"><time>${new Date(p.t).toISOString()}</time></trkpt>`).join('')}</trkseg></trk></gpx>`;
+const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([x],{type:'application/gpx+xml'}));a.download='trip-'+t.id+'.gpx';a.click()}
+/* ---------- draft / share / map point ---------- */
+function formDraft(){if(!$('#fm'))return null;const n=$('#f-name').value.trim();return{id:$('#fm').dataset.id,name:n,auto:!n,addr:$('#f-addr').value,cat:$('#f-cat').value,tags:$$('.tg:checked').map(x=>x.value),phone:$('#f-phone').value,note:$('#f-note').value,park:+$('#f-park').value||0,toll:+$('#f-toll').value||0,fuel:+$('#f-fuel').value||0,dt:$('#f-dt').value,photo}}
+async function shareLoc(p){const u=gmaps(p),t=`📍 ${p.name||'موقع'}\n${p.lat}, ${p.lng}\n${u}`;
+ try{if(navigator.share){await navigator.share({title:p.name||'موقع',text:t});return}}catch(e){if(e&&e.name==='AbortError')return}
+ try{await navigator.clipboard.writeText(t);toast('📋 نُسخ الموقع — الصقه في أي تطبيق')}catch(e){window.open('https://wa.me/?text='+encodeURIComponent(t),'_blank')}}
+function pointPop(q){if(!map)return;if(tmp)map.removeLayer(tmp);const a=`data-lat="${q.lat}" data-lng="${q.lng}"`;
+ tmp=L.marker([q.lat,q.lng],{icon:{html:'<span class="pin">📌</span>'}}).bindPopup(`<b>${q.lat.toFixed(6)}, ${q.lng.toFixed(6)}</b><div class="row" style="margin-top:6px;justify-content:center"><button type="button" data-a="sh-pt" ${a}>📤 مشاركة</button><button type="button" data-a="sv-pt" ${a}>💾 حفظ</button><button type="button" data-a="go-pt" ${a}>🧭 انطلق</button></div>`);tmp.addTo(map);map.openPop(tmp)}
+/* ---------- road / speed alerts ---------- */
+function beep(){try{const a=new(window.AudioContext||window.webkitAudioContext)(),o=a.createOscillator(),g=a.createGain();o.frequency.value=880;g.gain.value=.25;o.connect(g);g.connect(a.destination);o.start();setTimeout(()=>{o.stop();a.close()},350)}catch(e){}}
+function rSpeed(v){const sp=Math.round(v),over=sp>lim;rmax=Math.max(rmax,sp);$('#spd').textContent=sp;$('#rmax').textContent='الأقصى: '+rmax;$('#p-road .card').classList.toggle('over',over);
+ $('#rst').textContent=over?`⚠️ تجاوز السرعة! (+${sp-lim})`:'✅ ضمن الحد';
+ if(over&&$('#r-snd').checked&&Date.now()-lastBeep>3000){lastBeep=Date.now();beep();try{navigator.vibrate&&navigator.vibrate([300,100,300])}catch(e){}if(document.visibilityState==='visible')toast('⚠️ تجاوزت حد السرعة '+lim)}}
+function roadStop(){try{navigator.geolocation.clearWatch(rw)}catch(e){}clearInterval(rsim);rw=null;rsim=null;rP=null;$('#spd').textContent='0';$('#rst').textContent='متوقف';$('#p-road .card').classList.remove('over');$('[data-a=r-go]').textContent='▶ بدء';if(!T){try{wl&&wl.release()}catch(e){}}}
+function roadStart(sim){if(rw||rsim)return roadStop();rmax=0;$('[data-a=r-go]').textContent='⏹ إيقاف';$('#rst').textContent='جارٍ القياس…';wake();
+ if(sim){let t=0;rsim=setInterval(()=>{t++;rSpeed(Math.min(130,30+t*3))},1000);return}
+ if(!navigator.geolocation){roadStop();return toast('GPS غير مدعوم')}
+ rw=navigator.geolocation.watchPosition(p=>{const c=p.coords,now=Date.now();let v=(c.speed!=null&&!isNaN(c.speed))?c.speed*3.6:null;
+  if(v==null&&rP){const dt=(now-rP.t)/1000;if(dt>0)v=hav(rP,{lat:c.latitude,lng:c.longitude})/dt*3.6}
+  rP={lat:c.latitude,lng:c.longitude,t:now};rSpeed(v||0);limitQ(c.latitude,c.longitude)},()=>{toast('تعذّر GPS — جرّب المحاكاة');roadStop()},{enableHighAccuracy:true,maximumAge:0})}
+async function limitQ(la,lo){if(!auto||Date.now()-lastQ<20000)return;lastQ=Date.now();try{const c=new AbortController();setTimeout(()=>c.abort(),4000);
+ const r=await fetch('https://overpass-api.de/api/interpreter?data='+encodeURIComponent(`[out:json][timeout:5];way(around:25,${la},${lo})[maxspeed];out tags 1;`),{signal:c.signal});
+ const m=String((await r.json()).elements[0]?.tags.maxspeed||'').match(/^\d+$/);if(m){lim=+m[0];$('#lim').textContent=lim;$('#rsrc').textContent='الحد: تلقائي'}}catch(e){}}
+/* ---------- settings / print ---------- */
+function settings(){modal(`<div style="text-align:center"><img src="dev.jpg" alt="" style="width:150px;border-radius:50%;border:2px solid var(--gold)"><div style="margin:6px 0 12px">المطوّر: <b style="color:var(--gold)">ABDELLATIFghiat</b></div></div><h3 style="color:var(--gold)">الإعدادات</h3><label>رابط البلاطات</label><input id="s-tile" value="${esc(S.set.tile||'')}" placeholder="https://tile.openstreetmap.org/{z}/{x}/{y}.png">
+<label>رمز PIN (4 أرقام، فارغ = بدون)</label><input id="s-pin" inputmode="numeric" maxlength="4" value="${esc(S.set.pin||'')}">
+<div class="row"><button type="button" class="b" data-a="s-sv">حفظ</button><button type="button" class="b s" data-a="exp">⬆ تصدير JSON</button><button type="button" class="b s" data-a="impb">⬇ استيراد</button><button type="button" class="b s" data-a="prt">🧾 فاتورة PDF</button><button type="button" class="b s" data-a="cm">إغلاق</button></div>`)}
+function invoice(){const km=S.trips.reduce((s,t)=>s+t.dist,0)/1000,ex=S.places.reduce((s,p)=>s+p.park+p.toll+p.fuel,0);
+$('#prt').innerHTML=`<h2 dir="rtl">فاتورة — ${new Date().toLocaleDateString('ar')}</h2><table dir="rtl" style="width:100%;border-collapse:collapse"><tr><th>الموقع</th><th>مصاريف</th></tr>${S.places.map(p=>`<tr><td>${esc(p.name)}</td><td>${p.park+p.toll+p.fuel}</td></tr>`).join('')}<tr><td>إجمالي المسافة (كم)</td><td>${km.toFixed(1)}</td></tr><tr><th>إجمالي المصاريف</th><th>${ex}</th></tr></table>`;closeM();setTimeout(()=>window.print(),100)}
+/* ---------- actions ---------- */
+const byId=id=>S.places.find(p=>p.id===id);
+document.addEventListener('click',async e=>{const el=e.target.closest('[data-a]');if(!el)return;const a=el.dataset.a,id=el.dataset.id,p=byId(id);
+switch(a){
+case 'tab':tab(el.dataset.t);break;case 'gps':gps();break;case 'manual':form();break;case 'cm':closeM();break;case 'sv':savePlace();break;
+case 'go':if(p)window.open(gmaps(p),'_blank');break;
+case 'wa':if(p)window.open('https://wa.me/?text='+encodeURIComponent(`📍 ${p.name}\n${p.lat}, ${p.lng}\n${gmaps(p)}`),'_blank');break;
+case 'call':if(p)location.href='tel:'+p.phone;break;case 'ed':if(p){map&&map.closePopup();form(id)}break;
+case 'rm':modal(`<p>حذف «${esc(p?.name)}»؟</p><div class="row"><button type="button" class="b d" data-a="rm2" data-id="${id}">حذف</button><button type="button" class="b s" data-a="cm">إلغاء</button></div>`);break;
+case 'rm2':S.places=S.places.filter(x=>x.id!==id);save();closeM();render();drawMarkers();break;
+case 'demo':S.places.unshift({id:String(Date.now()),lat:32.9678366,lng:-7.8170578,name:'موقع تجريبي',addr:'',cat:'sp',tags:['#مدخل_VIP'],phone:'',note:'',park:0,toll:0,fuel:0,photo:'',created:Date.now()});save();render();drawMarkers();break;
+case 'auto':{if(!navigator.geolocation)return toast('GPS غير مدعوم — أدخل الإحداثيات يدوياً');el.disabled=true;el.textContent='📡 جارٍ الجلب…';
+navigator.geolocation.getCurrentPosition(q=>{el.disabled=false;el.textContent='🎯 جلب الإحداثيات تلقائياً';$('#f-lat').value=+q.coords.latitude.toFixed(7);$('#f-lng').value=+q.coords.longitude.toFixed(7);$('#f-lat').dispatchEvent(new Event('input',{bubbles:true}));toast('✅ تم جلب الإحداثيات')},()=>{el.disabled=false;el.textContent='🎯 جلب الإحداثيات تلقائياً';toast('تعذّر GPS — أدخل الإحداثيات يدوياً');$('#f-raw').focus()},{enableHighAccuracy:true,timeout:8000,maximumAge:5000})}break;
+case 'paste':try{const t=await navigator.clipboard.readText();$('#f-raw').value=t;$('#f-raw').dispatchEvent(new Event('input',{bubbles:true}))}catch(x){toast('الصق يدوياً في الخانة');$('#f-raw').focus()}break;
+case 'dict':try{const R=window.SpeechRecognition||window.webkitSpeechRecognition;if(!R)return toast('الإملاء غير مدعوم');const r=new R();r.lang='ar-SA';r.onresult=ev=>{$('#f-note').value+=' '+ev.results[0][0].transcript};r.start()}catch(x){toast('تعذّر الإملاء')}break;
+case 'pick':pickDraft=formDraft();closeM();picking=true;$('#pickbar').hidden=false;tab('map');break;
+case 'pickx':picking=false;$('#pickbar').hidden=true;if(pickDraft){const d=pickDraft;pickDraft=null;tab('places');form(d.id||null,d)}break;
+case 'sh':if(p)shareLoc(p);break;
+case 'sh-pt':shareLoc({lat:+el.dataset.lat,lng:+el.dataset.lng,name:'موقع'});break;
+case 'go-pt':window.open(gmaps({lat:+el.dataset.lat,lng:+el.dataset.lng}),'_blank');break;
+case 'sv-pt':map&&map.closePopup();tab('places');form(null,{lat:+el.dataset.lat,lng:+el.dataset.lng});break;
+case 'dial':{const v=$('#f-phone').value.replace(/[^\d+]/g,'');if(v)location.href='tel:'+v;else toast('أدخل رقم الهاتف')}break;
+case 'dtnow':$('#f-dt').value=new Date(Date.now()-new Date().getTimezoneOffset()*6e4).toISOString().slice(0,16);break;
+case 'r-go':roadStart(false);break;case 'r-sim':roadStart(true);break;
+case 'r-lim':lim=+el.dataset.v;auto=false;S.set.lim=lim;S.set.auto=false;save();$('#lim').textContent=lim;$('#rsrc').textContent='الحد: يدوي';break;
+case 'r-auto':auto=true;S.set.auto=true;save();lastQ=0;$('#rsrc').textContent='الحد: تلقائي';toast('سيُجلب الحد تلقائياً عند توفر إنترنت');break;
+case 'me':initMap();if(map&&navigator.geolocation)navigator.geolocation.getCurrentPosition(q=>{map.setView([q.coords.latitude,q.coords.longitude],16);L.circle([q.coords.latitude,q.coords.longitude],{radius:q.coords.accuracy}).addTo(map)},()=>toast('تعذّر GPS'),{timeout:6000});break;
+case 'fit':if(map&&S.places.length)map.fitBounds(S.places.map(x=>[x.lat,x.lng]),{padding:[30,30]});break;
+case 'base':if(map){const k=S.set.base==='sat'?'street':'sat';map.removeLayer(tiles[S.set.base||'street']);tiles[k].addTo(map);S.set.base=k;save()}break;
+case 'blur':document.body.classList.toggle('blur');break;
+case 'night':{const n=document.documentElement.toggleAttribute('data-night');S.set.night=n;save()}break;
+case 'w-go':{const w=S.set.wait||{};S.set.wait=w.start?{acc:(w.acc||0)+Date.now()-w.start}:{acc:w.acc||0,start:Date.now()};save();render()}break;
+case 'w-rs':S.set.wait={};save();render();break;
+case 't-start':tripStart(false);break;case 't-sim':tripStart(true);break;case 't-stop':tripStop();break;
+case 't-pause':if(T){T.paused=!T.paused;if(T.paused)T.pAt=Date.now();else T.pAcc+=Date.now()-T.pAt;toast(T.paused?'⏸ متوقفة':'▶ استئناف')}break;
+case 't-in':if(T&&T.pts.length){const l=T.pts[T.pts.length-1];S.places.unshift({id:String(Date.now()),lat:l.lat,lng:l.lng,name:'وصول '+new Date().toLocaleTimeString('ar'),addr:'',cat:'sp',tags:[],phone:'',note:'',park:0,toll:0,fuel:0,photo:'',created:Date.now(),tripId:T.id});save();render();drawMarkers();toast('✅ سُجّل الوصول')}else toast('لا موقع بعد');break;
+case 't-share':if(T&&T.pts.length){const l=T.pts[T.pts.length-1];window.open('https://wa.me/?text='+encodeURIComponent(`🚗 موقعي الآن: https://www.google.com/maps/search/?api=1&query=${l.lat},${l.lng}`),'_blank')}else toast('لا موقع بعد');break;
+case 't-show':{const t=S.trips.find(x=>x.id==id);tab('map');if(map&&t){if(line)map.removeLayer(line);line=L.polyline(t.pts.map(q=>[q.lat,q.lng]),{color:'#D4AF37',weight:5}).addTo(map);map.fitBounds(line.getBounds())}}break;
+case 't-gpx':{const t=S.trips.find(x=>x.id==id);t&&gpx(t)}break;
+case 't-rm':S.trips=S.trips.filter(x=>x.id!=id);save();render();break;
+case 'settings':settings();break;
+case 's-sv':S.set.tile=$('#s-tile').value.trim();S.set.pin=/^\d{4}$/.test($('#s-pin').value)?$('#s-pin').value:'';save();closeM();toast('✅ حُفظت — أعد التحميل لتطبيق البلاطات');break;
+case 'exp':{const a2=document.createElement('a');a2.href=URL.createObjectURL(new Blob([JSON.stringify(S)],{type:'application/json'}));a2.download='vip-backup.json';a2.click()}break;
+case 'impb':$('#imp').click();break;case 'prt':invoice();break;
+case 'unlock':if($('#pin').value===S.set.pin){$('#lock').hidden=true}else toast('PIN خاطئ');break;
+case 'install':installApp();break;
+}});
+$('#flt').innerHTML+=Object.entries(CATS).map(([k,v])=>`<option value="${k}">${v}</option>`).join('');$('#flt').onchange=render;
+/* ---------- install ---------- */
+try{if('serviceWorker'in navigator&&/^https?:$/.test(location.protocol))navigator.serviceWorker.register('sw.js').then(r=>r.update()).catch(()=>{})}catch(e){}
+async function installApp(){
+ if(matchMedia('(display-mode: standalone)').matches||navigator.standalone)return toast('✅ التطبيق مثبّت بالفعل');
+ if(deferred){try{deferred.prompt();const c=await deferred.userChoice;deferred=null;if(c&&c.outcome==='accepted')$('#inst').hidden=true}catch(e){deferred=null}return}
+ const ua=navigator.userAgent,ios=/iphone|ipad|ipod/i.test(ua),inapp=/FBAN|FBAV|Instagram|Line\/|MicroMessenger|Telegram|WhatsApp|; wv\)|Claude/i.test(ua);
+ modal('<h3 style="color:var(--gold)">فحص التثبيت</h3><div id="dg" class="mut">جارٍ الفحص…</div>');
+ const R=[],add=(ok,t)=>R.push((ok?'✅ ':'❌ ')+t);
+ add(!!window.isSecureContext,'الرابط آمن (HTTPS)');
+ add(!inapp,inapp?'أنت داخل متصفح تطبيق آخر — افتح الرابط في Chrome':'المتصفح مناسب');
+ try{const r=await fetch('manifest.json',{cache:'no-store'}),m=await r.json(),sz=(m.icons||[]).map(x=>x.sizes);
+  add(r.ok&&!!m.name&&!!m.start_url,'ملف manifest سليم');add(sz.includes('192x192')&&sz.includes('512x512'),'أيقونات 192 و512');
+  const ic=await Promise.all((m.icons||[]).filter(x=>/png/.test(x.type)).map(x=>fetch(x.src).then(y=>y.ok).catch(()=>false)));add(ic.length>0&&ic.every(Boolean),'الأيقونات تُحمَّل')}
+ catch(e){add(false,'تعذّر قراءة manifest.json — تأكد أنه مرفوع بجانب index.html')}
+ try{const g=await navigator.serviceWorker.getRegistration();add(!!(g&&(g.active||g.waiting)),'Service Worker يعمل'+(g&&!navigator.serviceWorker.controller?' — أعد تحميل الصفحة مرة':''))}catch(e){add(false,'Service Worker غير مدعوم هنا')}
+ const man=ios?'اضغط ⎘ المشاركة في Safari ثم «إضافة إلى الشاشة الرئيسية» ➕':'اضغط ⋮ في Chrome ثم «تثبيت التطبيق» أو «إضافة إلى الشاشة الرئيسية»';
+ const d=$('#dg');if(d)d.innerHTML=R.map(esc).join('<br>')+`<hr style="border-color:var(--ln)"><p style="color:var(--tx)">${man}</p><p class="mut">إن كانت كل البنود ✅ ولم تظهر نافذة التثبيت: أغلق الصفحة وافتحها من جديد في Chrome.</p><button type="button" class="b" data-a="cm">حسناً</button>`}
+/* ---------- install prompt ---------- */
+const standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone;
+window.addEventListener('appinstalled',()=>{$('#inst').hidden=true;toast('✅ تم تثبيت التطبيق')});
+window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferred=e;$('#inst').hidden=false});
+if(!standalone){$('#inst').hidden=false;setTimeout(()=>{if(!S.set.instSeen&&(S.set.opens||0)>=3&&$('#modal').hidden&&!T){S.set.instSeen=1;save();modal('<p>تثبيت تطبيق سائق الوصول الخاص على هاتفك لسهولة تسجيل بدبوس الشاشة</p><div class="row"><button type="button" class="b" data-a="install">التثبيت الآن</button><button type="button" class="b s" data-a="cm">لاحقاً</button></div>')}},3000)}
+/* ---------- init ---------- */
+(async()=>{await store.init();S.places=await store.get('places',[]);S.trips=await store.get('trips',[]);S.set=await store.get('set',{});S.set.opens=(S.set.opens||0)+1;save();lim=S.set.lim||60;auto=!!S.set.auto;$('#lim').textContent=lim;$('#rsrc').textContent=auto?'الحد: تلقائي':'الحد: يدوي';
+if(S.set.night)document.documentElement.setAttribute('data-night','');if(S.set.pin){$('#lock').hidden=false}
+render();window.__ready=1;if(window.extrasInit)extrasInit();setInterval(()=>{const e=$('#wt');if(e)e.textContent=fmt(waitMs());const w=waitMs();if(S.set.wait?.start&&Math.floor(w/900000)>(S._wn||0)){S._wn=Math.floor(w/900000);toast('⏱ مرّت 15 دقيقة انتظار')}},1000);
+const d=await store.get('draft',null);if(d&&d.pts?.length>1){S.trips.unshift({id:d.id,start:d.start,end:Date.now(),dur:Date.now()-d.start,dist:d.dist,pts:d.pts});save();store.set('draft',null);toast('♻️ استُرجعت رحلة غير منتهية')}
+try{if(navigator.geolocation){navigator.geolocation.getCurrentPosition(async p=>{try{const c=new AbortController();setTimeout(()=>c.abort(),3000);const r=await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${p.coords.latitude}&longitude=${p.coords.longitude}&current_weather=true`,{signal:c.signal});$('#wx').textContent=Math.round((await r.json()).current_weather.temperature)+'°'}catch(e){}},()=>{},{timeout:4000,maximumAge:600000})}}catch(e){}
+try{if('serviceWorker'in navigator&&/^https?:$/.test(location.protocol))navigator.serviceWorker.register('sw.js').then(r=>r.update()).catch(()=>{})}catch(e){}
+})();
+</script><script src="extras.js"></script><script src="extras2.js"></script></body></html>
